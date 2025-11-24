@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Interaktif Lanjutan (FIX)</title>
+    <style>
+        /* ================================================= */
+        /* TEMA DEFAULT: MODERN ABU-ABU/PUTIH */
+        /* ================================================= */
+        :root {
+            --bg-color: #e0e0e0; 
+            --calculator-bg: #f7f7f7; 
+            --display-bg: #e3e3e3; 
+            --display-text-color: #333;
+            --history-text-color: #777; 
+            --digit-bg: #fff; 
+            --digit-hover-bg: #e0e0e0;
+            --digit-text: #333;
+            --operator-bg: #ff9500; 
+            --operator-hover-bg: #ffb74d;
+            --operator-text: #fff;
+            --misc-bg: #d4d4d4; 
+            --misc-hover-bg: #c0c0c0;
+            --misc-text: #333;
+            --memory-btn-bg: #999;
+            --memory-btn-hover-bg: #777;
+            --memory-btn-text: #fff;
+            --memory-info-color: #007bff;
+            --history-list-bg: #fff;
+            --history-list-text: #444;
+            --history-list-border: #ccc;
+            --toggle-bg: #ccc;
+            --toggle-handle-bg: #fff;
+        }
+
+        /* ================================================= */
+        /* TEMA SOFT KUNING: KUNING MUDA/PUTIH (Aktif default) */
+        /* ================================================= */
+        body.soft-yellow-theme {
+            --bg-color: #fdfdf5; 
+            --calculator-bg: #fffbf0; 
+            --display-bg: #fffde7; 
+            --display-text-color: #444;
+            --history-text-color: #999;
+            --digit-bg: #fff; 
+            --digit-hover-bg: #fffaf0;
+            --digit-text: #444;
+            --operator-bg: #ffcc80; 
+            --operator-hover-bg: #ffb74d;
+            --operator-text: #333;
+            --misc-bg: #fff3e0; 
+            --misc-hover-bg: #ffe0b2;
+            --misc-text: #444;
+            --memory-btn-bg: #ffcc80; 
+            --memory-btn-hover-bg: #ffb74d;
+            --memory-btn-text: #444;
+            --memory-info-color: #e65100;
+            --history-list-bg: #fff8e1;
+            --history-list-text: #424242;
+            --history-list-border: #ffecb3;
+            --toggle-bg: #ffcc80;
+            --toggle-handle-bg: #fff;
+        }
+        
+        /* Gaya Dasar */
+        body {
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: var(--bg-color);
+            transition: background-color 0.3s ease;
+        }
+
+        .theme-toggle-container {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--toggle-bg);
+            -webkit-transition: .4s;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: var(--toggle-handle-bg);
+            -webkit-transition: .4s;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--toggle-bg); 
+        }
+
+        input:focus + .slider {
+            box-shadow: 0 0 1px var(--toggle-bg);
+        }
+
+        input:checked + .slider:before {
+            -webkit-transform: translateX(26px);
+            -ms-transform: translateX(26px);
+            transform: translateX(26px);
+        }
+
+        .calculator {
+            background-color: var(--calculator-bg);
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2); 
+            width: 350px; 
+            transition: all 0.3s ease;
+        }
+
+        /* Display */
+        .display {
+            background-color: var(--display-bg);
+            color: var(--display-text-color);
+            padding: 15px;
+            text-align: right;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            overflow-x: auto;
+            transition: all 0.3s ease;
+        }
+
+        #history-display {
+            font-size: 16px;
+            color: var(--history-text-color);
+            min-height: 20px;
+            transition: color 0.3s ease;
+        }
+
+        #main-display {
+            font-size: 48px;
+            font-weight: bold;
+            min-height: 50px;
+            white-space: nowrap; 
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        /* Tombol */
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        button {
+            padding: 15px;
+            font-size: 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.1s, color 0.1s;
+        }
+
+        .digit {
+            background-color: var(--digit-bg);
+            color: var(--digit-text);
+        }
+
+        .digit:hover {
+            background-color: var(--digit-hover-bg);
+        }
+
+        .operator, .equals {
+            background-color: var(--operator-bg);
+            color: var(--operator-text);
+        }
+
+        .operator:hover, .equals:hover {
+            background-color: var(--operator-hover-bg);
+        }
+
+        .misc {
+            background-color: var(--misc-bg);
+            color: var(--misc-text);
+        }
+
+        .misc:hover {
+            background-color: var(--misc-hover-bg);
+        }
+
+        .equals {
+            grid-column: span 1;
+        }
+
+        /* Fitur Lanjutan */
+        .advanced-features {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            gap: 5px;
+        }
+
+        .advanced-features button {
+            flex: 1;
+            padding: 10px 5px;
+            font-size: 14px;
+            background-color: var(--memory-btn-bg);
+            color: var(--memory-btn-text);
+        }
+        
+        .advanced-features button:hover {
+            background-color: var(--memory-btn-hover-bg);
+        }
+
+        .history-list {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: var(--history-list-bg);
+            border-radius: 5px;
+            max-height: 150px;
+            overflow-y: auto;
+            width: 350px; 
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .history-list h4 {
+            margin: 0 0 10px 0;
+            color: var(--history-list-text);
+            transition: color 0.3s ease;
+        }
+
+        .history-list ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            font-size: 14px;
+            color: var(--history-list-text);
+            transition: color 0.3s ease;
+        }
+
+        .history-list li {
+            padding: 5px 0;
+            border-bottom: 1px solid var(--history-list-border);
+            cursor: pointer;
+            transition: border-bottom-color 0.3s ease;
+        }
+        
+        .history-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .memory-info {
+            margin-top: 10px;
+            text-align: center;
+            font-weight: bold;
+            color: var(--memory-info-color);
+            transition: color 0.3s ease;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 400px) {
+            .calculator, .history-list {
+                width: 100%;
+                max-width: 300px;
+                padding: 15px;
+            }
+
+            #main-display {
+                font-size: 38px;
+            }
+
+            .buttons {
+                gap: 8px;
+            }
+
+            button {
+                padding: 12px;
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body class="soft-yellow-theme"> 
+    <div class="theme-toggle-container">
+        <label for="theme-toggle">Pilih Tema</label>
+        <label class="switch">
+            <input type="checkbox" id="theme-toggle" checked> <span class="slider"></span>
+        </label>
+    </div>
+
+    <div class="calculator">
+        <h2>Kalkulator</h2>
+        
+        <div class="display">
+            <div id="history-display"></div>
+            <div id="main-display">0</div>
+        </div>
+
+        <div class="advanced-features">
+            <button class="memory-btn" onclick="memoryFunction('M+')">M+</button>
+            <button class="memory-btn" onclick="memoryFunction('M-')">M-</button>
+            <button class="memory-btn" onclick="memoryFunction('MR')">MR</button>
+            <button class="memory-btn" onclick="memoryFunction('MC')">MC</button>
+        </div>
+        <div class="memory-info" id="memory-status"></div>
+
+        <div class="buttons">
+            <button class="misc" onclick="handleClear('C')">C</button>
+            <button class="misc" onclick="handleClear('CE')">CE</button>
+            <button class="misc" onclick="handleOperator('%')">%</button>
+            <button class="operator" onclick="handleOperator('/')">÷</button>
+            
+            <button class="digit" onclick="handleDigit('7')">7</button>
+            <button class="digit" onclick="handleDigit('8')">8</button>
+            <button class="digit" onclick="handleDigit('9')">9</button>
+            <button class="operator" onclick="handleOperator('*')">×</button>
+            
+            <button class="digit" onclick="handleDigit('4')">4</button>
+            <button class="digit" onclick="handleDigit('5')">5</button>
+            <button class="digit" onclick="handleDigit('6')">6</button>
+            <button class="operator" onclick="handleOperator('-')">−</button>
+            
+            <button class="digit" onclick="handleDigit('1')">1</button>
+            <button class="digit" onclick="handleDigit('2')">2</button>
+            <button class="digit" onclick="handleDigit('3')">3</button>
+            <button class="operator" onclick="handleOperator('+')">+</button>
+
+            <button class="misc" onclick="handleDigit('00')">00</button>
+            <button class="digit" onclick="handleDigit('0')">0</button>
+            <button class="misc" onclick="handleDecimal()">.</button>
+            <button class="equals" onclick="calculateResult()">=</button>
+        </div>
+    </div>
+    
+    <div class="calculator history-list">
+        <h4>Riwayat Perhitungan (Max 5)</h4>
+        <ul id="history-list">
+            </ul>
+    </div>
+
+    <script>
+        // DOM Elements
+        const mainDisplay = document.getElementById('main-display');
+        const historyDisplay = document.getElementById('history-display');
+        const historyList = document.getElementById('history-list');
+        const memoryStatus = document.getElementById('memory-status');
+        const themeToggle = document.getElementById('theme-toggle');
+        const body = document.body;
+
+        // State Variables
+        let currentInput = '0';
+        let previousInput = '';
+        let operator = null;
+        let isNewCalculation = true;
+        let history = []; 
+        let memoryValue = 0; 
+        const MAX_HISTORY = 5;
+        const MAX_DIGITS = 15; // Batasan jumlah digit yang ditampilkan
+        // VARIABEL TAMBAHAN UNTUK MENYIMPAN RIWAYAT PENUH
+        let fullExpressionHistory = ''; 
+
+        // --- Fungsi Kalkulasi Inti ---
+        
+        function calculateResult() {
+            // Gunakan operator-operator yang bisa dievaluasi oleh JS
+            let finalExpression = fullExpressionHistory.replace('×', '*').replace('÷', '/');
+            
+            // Tambahkan input terakhir (currentInput) ke ekspresi penuh
+            let expressionToEvaluate = finalExpression + currentInput.replace('×', '*').replace('÷', '/');
+
+            // Hapus operator di akhir ekspresi jika ada (misal: 5 * 2 +)
+            expressionToEvaluate = expressionToEvaluate.trim().replace(/[\+\-\*\/]$/, '');
+
+            if (expressionToEvaluate === '') {
+                 // Kasus hanya menekan '=' di awal atau setelah clear
+                if (currentInput !== '0' && currentInput !== '') {
+                    addHistory(`${currentInput} = ${currentInput}`);
+                }
+                resetState();
+                return;
+            }
+
+            try {
+                let result;
+                // Menggunakan eval() untuk mengevaluasi string ekspresi penuh
+                result = eval(expressionToEvaluate);
+                
+                if (result === Infinity || result === -Infinity) {
+                    mainDisplay.innerText = "Error: Division by zero";
+                    historyDisplay.innerText = '';
+                    resetState(true);
+                    return;
+                }
+
+                // Pembulatan untuk menghindari masalah floating point JS
+                const finalResult = parseFloat(result.toFixed(10));
+
+                // Ekspresi untuk riwayat (menggunakan operator visual)
+                const displayExpression = expressionToEvaluate.replace('*', '×').replace('/', '÷');
+                let historyEntryText = `${displayExpression} = ${finalResult}`;
+                
+                currentInput = finalResult.toString();
+                previousInput = ''; // Reset previousInput
+                operator = null; // Reset operator
+                isNewCalculation = true;
+                fullExpressionHistory = ''; // Reset ekspresi penuh setelah dihitung
+
+                mainDisplay.innerText = currentInput;
+                historyDisplay.innerText = displayExpression + ' =';
+                
+                addHistory(historyEntryText);
+
+            } catch (error) {
+                mainDisplay.innerText = "Error";
+                console.error(error);
+                resetState(true);
+            }
+        }
+        
+        // --- Fungsi Penanganan Input ---
+
+        function handleDigit(digit) {
+            if (mainDisplay.innerText.startsWith('Error')) {
+                resetState();
+            }
+
+            if (isNewCalculation || currentInput === '0') {
+                 // Saat operator sudah ada, input angka baru tidak perlu mengosongkan fullExpressionHistory
+                currentInput = (digit === '00' ? '0' : digit);
+                if (currentInput !== '0') {
+                    isNewCalculation = false;
+                }
+            } else {
+                if (currentInput.length < MAX_DIGITS) {
+                    currentInput += digit;
+                }
+            }
+            mainDisplay.innerText = currentInput;
+        }
+
+        function handleOperator(nextOperator) {
+            if (mainDisplay.innerText.startsWith('Error')) {
+                resetState();
+            }
+            
+            // 1. Tangani Persen (%)
+            if (nextOperator === '%') {
+                if (currentInput === '0' && fullExpressionHistory === '') return; 
+
+                const currentNumber = parseFloat(currentInput);
+
+                if (fullExpressionHistory) {
+                    // Kasus: Angka operator Persen (Misal: 100 + 10) -> tekan %
+                    // Anggap operator terakhir adalah yang akan diterapkan
+                    
+                    // Kita perlu memisahkan ekspresi sebelum operator terakhir
+                    const lastOperatorMatch = fullExpressionHistory.match(/[\+\-\*\/]$/);
+                    let baseValue = 0;
+
+                    if (lastOperatorMatch) {
+                        const lastOperator = lastOperatorMatch[0];
+                        const expressionBeforeOp = fullExpressionHistory.slice(0, -1);
+                        
+                        try {
+                            // Hitung nilai sebelum operator terakhir
+                            baseValue = eval(expressionBeforeOp.replace('×', '*').replace('÷', '/'));
+                        } catch (e) {
+                            baseValue = parseFloat(previousInput || currentInput); 
+                        }
+
+                        const valPercent = baseValue * (currentNumber / 100);
+                        currentInput = valPercent.toFixed(10).replace(/\.?0+$/, ""); // Update currentInput
+                        
+                        // Perbarui history-display: (Ekspresi sebelum operator + operator + nilai persen)
+                        const visualOperator = lastOperator.replace('*', '×').replace('/', '÷');
+                        historyDisplay.innerText = `${expressionBeforeOp.trim()} ${visualOperator} ${currentInput}`;
+                        
+                        // Perbarui fullExpressionHistory untuk calculation: (Ekspresi sebelum operator + operator + currentInput)
+                        fullExpressionHistory = expressionBeforeOp + lastOperator + currentInput;
+                        
+                    } else {
+                         // Hanya angka % (misal 50%)
+                        currentInput = (currentNumber / 100).toFixed(10).replace(/\.?0+$/, "");
+                        historyDisplay.innerText = '';
+                    }
+
+                } else {
+                     // Hanya angka % (misal 50%)
+                    currentInput = (currentNumber / 100).toFixed(10).replace(/\.?0+$/, "");
+                    historyDisplay.innerText = '';
+                }
+                
+                mainDisplay.innerText = currentInput;
+                isNewCalculation = true;
+                
+                // Jika sudah ada ekspresi, hitung hasilnya (otomatis)
+                if (fullExpressionHistory && nextOperator === '%') {
+                    calculateResult();
+                }
+                
+                return; 
+            }
+
+            // 2. Tangani Operator Normal (+, -, *, /)
+            
+            const visualOperator = nextOperator.replace('*', '×').replace('/', '÷');
+
+            if (isNewCalculation && fullExpressionHistory !== '') {
+                // Kasus: User mengganti operator (misal: 8 ×, lalu tekan +)
+                // Ganti operator terakhir di riwayat penuh
+                fullExpressionHistory = fullExpressionHistory.slice(0, -1) + nextOperator;
+                
+                // Tampilkan ekspresi yang diperbarui di display riwayat
+                historyDisplay.innerText = fullExpressionHistory.replace('*', '×').replace('/', '÷');
+                
+            } else {
+                // Kasus: User memasukkan operator setelah angka
+                // Tambahkan currentInput dan operator baru ke riwayat penuh
+                fullExpressionHistory += currentInput + nextOperator;
+                
+                // Tampilkan ekspresi penuh di display riwayat
+                historyDisplay.innerText = fullExpressionHistory.replace('*', '×').replace('/', '÷');
+            }
+            
+            previousInput = currentInput; // Simpan angka saat ini (opsional untuk future chaining)
+            isNewCalculation = true; // Siap untuk input angka baru
+            
+            mainDisplay.innerText = '0'; // Reset input utama secara visual
+        }
+
+        // --- Fungsi Kontrol & Utilitas ---
+        
+        function handleClear(type) {
+            if (type === 'C') {
+                resetState();
+                fullExpressionHistory = ''; // Clear expression history
+                historyDisplay.innerText = '';
+                mainDisplay.innerText = '0';
+            } else if (type === 'CE') {
+                currentInput = '0';
+                mainDisplay.innerText = '0';
+                isNewCalculation = true;
+            }
+        }
+
+        function handleDecimal() {
+            if (mainDisplay.innerText.startsWith('Error')) {
+                resetState();
+            }
+
+            if (isNewCalculation) {
+                currentInput = '0.';
+                isNewCalculation = false;
+            } else if (!currentInput.includes('.')) {
+                currentInput += '.';
+            }
+            mainDisplay.innerText = currentInput;
+        }
+
+        function resetState(errorState = false) {
+            currentInput = '0';
+            previousInput = '';
+            operator = null;
+            isNewCalculation = true;
+            fullExpressionHistory = '';
+            if (!errorState) {
+                mainDisplay.innerText = '0';
+            }
+        }
+
+        // --- Advanced Features: History ---
+
+        function addHistory(entry) {
+            history.unshift(entry);
+            if (history.length > MAX_HISTORY) {
+                history.pop();
+            }
+            renderHistory();
+        }
+
+        function renderHistory() {
+            historyList.innerHTML = '';
+            
+            if (history.length === 0) {
+                historyList.innerHTML = '<li>Kosong</li>';
+                return;
+            }
+
+            history.forEach((entry) => {
+                const li = document.createElement('li');
+                li.innerText = entry.replace('*', '×').replace('/', '÷');
+                li.addEventListener('click', () => {
+                    const result = entry.split('=')[1].trim();
+                    mainDisplay.innerText = result;
+                    currentInput = result;
+                    historyDisplay.innerText = '';
+                    resetState(); 
+                    isNewCalculation = true;
+                });
+                historyList.appendChild(li);
+            });
+        }
+        
+        // --- Advanced Features: Memory Functions ---
+
+        function memoryFunction(func) {
+            const currentNumber = parseFloat(currentInput);
+
+            if (mainDisplay.innerText.startsWith('Error')) return;
+
+            switch (func) {
+                case 'M+':
+                    if (!isNaN(currentNumber)) {
+                        memoryValue += currentNumber;
+                        updateMemoryStatus();
+                        isNewCalculation = true;
+                    }
+                    break;
+                case 'M-':
+                    if (!isNaN(currentNumber)) {
+                        memoryValue -= currentNumber;
+                        updateMemoryStatus();
+                        isNewCalculation = true;
+                    }
+                    break;
+                case 'MR':
+                    mainDisplay.innerText = memoryValue.toString();
+                    currentInput = memoryValue.toString();
+                    isNewCalculation = true;
+                    break;
+                case 'MC':
+                    memoryValue = 0;
+                    updateMemoryStatus();
+                    break;
+            }
+        }
+        
+        function updateMemoryStatus() {
+            if (memoryValue !== 0) {
+                memoryStatus.innerText = `[M: ${memoryValue.toFixed(2).replace(/\.?0+$/, "")}]`;
+            } else {
+                memoryStatus.innerText = '';
+            }
+        }
+
+        // --- Keyboard Support ---
+
+        document.addEventListener('keydown', (event) => {
+            const key = event.key;
+            
+            if (/[0-9]/.test(key)) {
+                handleDigit(key);
+            } else if (key === '.') {
+                handleDecimal();
+            } 
+            else if (key === '+' || key === '-' || key === '*' || key === '/') {
+                handleOperator(key);
+            } else if (key === '%') {
+                handleOperator('%');
+            }
+            else if (key === 'Enter' || key === '=') {
+                event.preventDefault();
+                calculateResult();
+            } 
+            else if (key === 'Delete' || key === 'c' || key === 'C') {
+                handleClear('C');
+            } 
+            else if (key === 'Backspace') {
+                handleClear('CE');
+            }
+        });
+        
+        // --- Theme Toggle Functionality ---
+        themeToggle.addEventListener('change', () => {
+            if (themeToggle.checked) {
+                body.classList.add('soft-yellow-theme');
+            } else {
+                body.classList.remove('soft-yellow-theme');
+            }
+        });
+
+        // Inisialisasi tampilan
+        resetState();
+        renderHistory();
+        updateMemoryStatus();
+    </script>
+</body>
+</html>
